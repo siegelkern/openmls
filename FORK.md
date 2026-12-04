@@ -46,7 +46,7 @@ Update this table with every change to a release branch and with every new relea
 | Safe AAD items in external commits: `ExternalCommitBuilder::with_safe_aad` | Change | Proposed as a pull request. |
 | A member of a past epoch's tree: `MlsGroup::member_at_epoch` | Change | Not proposed yet. |
 | Epoch read secrets, feature `epoch-read-secrets`: `StagedCommit::epoch_read_secrets`, `MlsGroup::epoch_read_secrets`, `PublicGroup::process_message_with_epoch_secrets` | Change | Not proposed. Behind its feature flag; without it, an internal trait in the decryption path is the only difference. |
-| The NIST hybrid ciphersuites at the code points draft-ietf-mls-pq-ciphersuites-07 requests: `MLS_128_MLKEM768P256_AES256GCM_SHA384_P256` at 0x0013 and `MLS_192_MLKEM1024P384_AES256GCM_SHA384_P384` at 0x0014, instead of 0xF051 and 0xF052 | Change | Raised upstream in an issue. |
+| The ciphersuites of draft-ietf-mls-pq-ciphersuites at the code points draft-08 requests, 0x0010 to 0x0017 and 0x0020 to 0x0022, instead of provisional ones. It replaces the fork's own change that moved only 0x0013 and 0x0014. | Backport | Approved upstream, not merged yet. |
 
 ## Lifecycle of a change
 
