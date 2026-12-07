@@ -46,7 +46,8 @@ Update this table with every change to a release branch and with every new relea
 | Safe AAD items in external commits: `ExternalCommitBuilder::with_safe_aad` | Change | Proposed as a pull request. |
 | A member of a past epoch's tree: `MlsGroup::member_at_epoch` | Change | Not proposed yet. |
 | Epoch read secrets, feature `epoch-read-secrets`: `StagedCommit::epoch_read_secrets`, `MlsGroup::epoch_read_secrets`, `PublicGroup::process_message_with_epoch_secrets` | Change | Not proposed. Behind its feature flag; without it, an internal trait in the decryption path is the only difference. |
-| The ciphersuites of draft-ietf-mls-pq-ciphersuites at the code points draft-08 requests, 0x0010 to 0x0017 and 0x0020 to 0x0022, instead of provisional ones. It replaces the fork's own change that moved only 0x0013 and 0x0014. | Backport | Approved upstream, not merged yet. |
+| The ciphersuites of draft-ietf-mls-pq-ciphersuites at the code points draft-08 requests, 0x0010 to 0x0017 and 0x0020 to 0x0022, instead of provisional ones. It replaces the fork's own change that moved only 0x0013 and 0x0014. | Backport | Merged upstream, not released yet. |
+| `MLS_256_DHKEMP384_AES256GCM_SHA384_P384` in `openmls_rust_crypto`. | Backport | Open upstream, not merged yet. |
 
 ## Lifecycle of a change
 
