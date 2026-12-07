@@ -66,6 +66,8 @@ impl OpenMlsCrypto for CryptoProvider {
 
         match ciphersuite.signature_algorithm() {
             SignatureScheme::ED25519 | SignatureScheme::ECDSA_SECP256R1_SHA256 => Ok(()),
+            #[cfg(feature = "rustcrypto-ecdsa-p384")]
+            SignatureScheme::ECDSA_SECP384R1_SHA384 => Ok(()),
             #[cfg(feature = "draft-ietf-mls-pq-ciphersuites")]
             SignatureScheme::MLDSA44 | SignatureScheme::MLDSA65 | SignatureScheme::MLDSA87 => {
                 Ok(())
@@ -81,10 +83,10 @@ impl OpenMlsCrypto for CryptoProvider {
         // and the ML-KEM + NIST curve hybrids need its `draft-ietf-hpke-pq`
         // feature, which `draft-ietf-mls-pq-ciphersuites` enables).
         match ciphersuite.hpke_kem_algorithm() {
-            HpkeKemType::DhKemP256 | HpkeKemType::DhKem25519 => Ok(()),
+            HpkeKemType::DhKemP256 | HpkeKemType::DhKemP384 | HpkeKemType::DhKem25519 => Ok(()),
             #[cfg(feature = "draft-ietf-mls-pq-ciphersuites")]
             HpkeKemType::XWingKemDraft6 => Ok(()),
-            HpkeKemType::DhKemP384 | HpkeKemType::DhKemP521 | HpkeKemType::DhKem448 => {
+            HpkeKemType::DhKemP521 | HpkeKemType::DhKem448 => {
                 Err(CryptoError::UnsupportedCiphersuite)
             }
             #[cfg(feature = "draft-ietf-mls-pq-ciphersuites")]
@@ -130,10 +132,19 @@ impl OpenMlsCrypto for CryptoProvider {
             Ciphersuite::MLS_128_MLKEM768P256_AES128GCM_SHA256_P256,
             #[cfg(feature = "draft-ietf-mls-pq-ciphersuites")]
             Ciphersuite::MLS_128_MLKEM768P256_AES256GCM_SHA384_P256,
-            // `MLS_192_MLKEM1024P384_AES256GCM_SHA384_P384` and
-            // `MLS_192_MLKEM1024_AES256GCM_SHA384_P384` are not supported:
-            // libcrux has no ECDSA P-384 implementation yet.
             Ciphersuite::MLS_128_DHKEMP256_AES128GCM_SHA256_P256,
+            #[cfg(feature = "rustcrypto-ecdsa-p384")]
+            Ciphersuite::MLS_256_DHKEMP384_AES256GCM_SHA384_P384,
+            #[cfg(all(
+                feature = "rustcrypto-ecdsa-p384",
+                feature = "draft-ietf-mls-pq-ciphersuites"
+            ))]
+            Ciphersuite::MLS_192_MLKEM1024P384_AES256GCM_SHA384_P384,
+            #[cfg(all(
+                feature = "rustcrypto-ecdsa-p384",
+                feature = "draft-ietf-mls-pq-ciphersuites"
+            ))]
+            Ciphersuite::MLS_192_MLKEM1024_AES256GCM_SHA384_P384,
         ]
     }
 
@@ -322,6 +333,18 @@ impl OpenMlsCrypto for CryptoProvider {
                 pk_sec1.extend_from_slice(pk.as_ref());
                 Ok((AsRef::<[u8; 32]>::as_ref(&sk).to_vec(), pk_sec1))
             }
+            #[cfg(feature = "rustcrypto-ecdsa-p384")]
+            SignatureScheme::ECDSA_SECP384R1_SHA384 => {
+                const LIMIT: usize = 100;
+                let mut sk = [0u8; 48];
+                for _ in 0..LIMIT {
+                    self.fill_random(&mut sk)?;
+                    if let Ok(pk) = ecdsa_p384::public_key(&sk) {
+                        return Ok((sk.to_vec(), pk));
+                    }
+                }
+                Err(CryptoError::SigningError)
+            }
             #[cfg(feature = "draft-ietf-mls-pq-ciphersuites")]
             SignatureScheme::MLDSA44 | SignatureScheme::MLDSA65 | SignatureScheme::MLDSA87 => {
                 // Same wire format as the RustCrypto provider: the private key
@@ -367,6 +390,8 @@ impl OpenMlsCrypto for CryptoProvider {
                 )
                 .map_err(|_| CryptoError::InvalidSignature)
             }
+            #[cfg(feature = "rustcrypto-ecdsa-p384")]
+            SignatureScheme::ECDSA_SECP384R1_SHA384 => ecdsa_p384::verify(pk, data, signature),
             #[cfg(feature = "draft-ietf-mls-pq-ciphersuites")]
             SignatureScheme::MLDSA44 | SignatureScheme::MLDSA65 | SignatureScheme::MLDSA87 => {
                 ml_dsa::verify(alg, pk, data, signature)
@@ -401,6 +426,8 @@ impl OpenMlsCrypto for CryptoProvider {
                 .map_err(|_| CryptoError::SigningError)?;
                 Ok(signature.to_der().as_bytes().to_vec())
             }
+            #[cfg(feature = "rustcrypto-ecdsa-p384")]
+            SignatureScheme::ECDSA_SECP384R1_SHA384 => ecdsa_p384::sign(key, data),
             #[cfg(feature = "draft-ietf-mls-pq-ciphersuites")]
             SignatureScheme::MLDSA44 | SignatureScheme::MLDSA65 | SignatureScheme::MLDSA87 => {
                 let seed = <[u8; libcrux_ml_dsa::KEY_GENERATION_RANDOMNESS_SIZE]>::try_from(key)
@@ -963,5 +990,39 @@ mod ml_dsa {
             )
             .map_err(|_| CryptoError::InvalidSignature)
         })
+    }
+}
+
+/// ECDSA over P-384 with RustCrypto's `p384`, hashing with libcrux.
+///
+/// Wire format matches the RustCrypto provider: private key = 48-byte scalar,
+/// public key = uncompressed SEC1 point, DER-encoded signatures.
+#[cfg(feature = "rustcrypto-ecdsa-p384")]
+mod ecdsa_p384 {
+    use openmls_traits::types::CryptoError;
+    use p384::ecdsa::{
+        signature::hazmat::{PrehashSigner, PrehashVerifier},
+        Signature, SigningKey, VerifyingKey,
+    };
+
+    pub(super) fn public_key(sk: &[u8]) -> Result<Vec<u8>, CryptoError> {
+        let sk = SigningKey::from_slice(sk).map_err(|_| CryptoError::InvalidLength)?;
+        Ok(sk.verifying_key().to_sec1_point(false).as_bytes().to_vec())
+    }
+
+    pub(super) fn sign(sk: &[u8], data: &[u8]) -> Result<Vec<u8>, CryptoError> {
+        let sk = SigningKey::from_slice(sk).map_err(|_| CryptoError::InvalidLength)?;
+        let signature: Signature = sk
+            .sign_prehash(&libcrux_sha2::sha384(data))
+            .map_err(|_| CryptoError::SigningError)?;
+        Ok(signature.to_der().as_bytes().to_vec())
+    }
+
+    pub(super) fn verify(pk: &[u8], data: &[u8], signature: &[u8]) -> Result<(), CryptoError> {
+        let pk = VerifyingKey::from_sec1_bytes(pk).map_err(|_| CryptoError::InvalidLength)?;
+        let signature =
+            Signature::from_der(signature).map_err(|_| CryptoError::InvalidSignature)?;
+        pk.verify_prehash(&libcrux_sha2::sha384(data), &signature)
+            .map_err(|_| CryptoError::InvalidSignature)
     }
 }

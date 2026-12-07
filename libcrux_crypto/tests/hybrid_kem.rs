@@ -35,13 +35,13 @@ fn supported_ciphersuites() {
         assert!(libcrux.supported_ciphersuites().contains(&cs), "{cs}");
     }
 
-    // libcrux has no ECDSA P-384.
+    let p384 = cfg!(feature = "rustcrypto-ecdsa-p384");
     for cs in [
         Ciphersuite::MLS_192_MLKEM1024P384_AES256GCM_SHA384_P384,
         Ciphersuite::MLS_192_MLKEM1024_AES256GCM_SHA384_P384,
     ] {
-        assert!(libcrux.supports(cs).is_err(), "{cs}");
-        assert!(!libcrux.supported_ciphersuites().contains(&cs), "{cs}");
+        assert_eq!(libcrux.supports(cs).is_ok(), p384, "{cs}");
+        assert_eq!(libcrux.supported_ciphersuites().contains(&cs), p384, "{cs}");
     }
 }
 

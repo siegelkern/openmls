@@ -37,6 +37,8 @@ hpke-rs-libcrux = { version = "0.8" }
 # RustCrypto-based `fpe` crate.
 fpe = { version = "0.7", optional = true }
 aes = { version = "0.9", optional = true }
+# libcrux has no ECDSA over P-384 yet.
+p384 = { version = "0.14", default-features = false, features = ["ecdsa"], optional = true }
 
 [features]
 extensions-draft = [
@@ -65,6 +67,7 @@ virtual-clients-draft = [
     "dep:aes",
 ]
 targeted-messages-draft = ["openmls_traits/targeted-messages-draft"]
+rustcrypto-ecdsa-p384 = ["dep:p384"]
 
 [dev-dependencies]
 openmls_rust_crypto = { workspace = true }

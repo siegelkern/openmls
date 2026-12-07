@@ -74,6 +74,11 @@ sqlite-provider = [
 # test per source function using the MTI ciphersuite. Opt in for nightly
 # CI or release validation.
 all-ciphersuites = ["openmls_test?/all-ciphersuites"]
+# ECDSA over P-384 in the libcrux provider, see openmls_libcrux_crypto.
+rustcrypto-ecdsa-p384 = [
+    "openmls_libcrux_crypto?/rustcrypto-ecdsa-p384",
+    "openmls_test?/rustcrypto-ecdsa-p384",
+]
 # Compile the KAT regenerators. Opt in when refreshing the bundled JSON test
 # vectors.
 generate-kats = []
