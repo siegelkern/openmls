@@ -49,6 +49,7 @@ Update this table with every change to a release branch and with every new relea
 | The ciphersuites of draft-ietf-mls-pq-ciphersuites at the code points draft-08 requests, 0x0010 to 0x0017 and 0x0020 to 0x0022, instead of provisional ones. It replaces the fork's own change that moved only 0x0013 and 0x0014. | Backport | Merged upstream, not released yet. |
 | `MLS_256_DHKEMP384_AES256GCM_SHA384_P384` in `openmls_rust_crypto`. | Backport | Open upstream, not merged yet. |
 | ECDSA over P-384 in `openmls_libcrux_crypto`, feature `rustcrypto-ecdsa-p384`, from RustCrypto's `p384` because libcrux has none. It brings `MLS_256_DHKEMP384_AES256GCM_SHA384_P384` and, with `draft-ietf-mls-pq-ciphersuites`, `MLS_192_MLKEM1024P384_AES256GCM_SHA384_P384` and `MLS_192_MLKEM1024_AES256GCM_SHA384_P384` to the libcrux provider. | Change | Not proposed yet. |
+| The signature key a message was verified with: `ProcessedMessage::signature_key`. It replaces `MlsGroup::member_at_epoch` once consumers have moved to it. | Change | Proposed as a pull request. |
 
 ## Lifecycle of a change
 
