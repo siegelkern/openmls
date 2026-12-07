@@ -2316,6 +2316,7 @@ dependencies = [
  "openmls_memory_storage",
  "openmls_rust_crypto",
  "openmls_traits",
+ "p384",
  "rand",
  "tls_codec",
 ]

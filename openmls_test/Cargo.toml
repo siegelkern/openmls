@@ -27,6 +27,7 @@ draft-ietf-mls-pq-ciphersuites = [
 # enabled provider emits a single test using the mandatory-to-implement
 # ciphersuite MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519.
 all-ciphersuites = []
+rustcrypto-ecdsa-p384 = ["openmls_libcrux_crypto?/rustcrypto-ecdsa-p384"]
 
 [dependencies]
 syn = { version = "3.0", features = ["full", "visit"] }
