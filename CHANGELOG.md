@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- [#XXXX](https://github.com/openmls/openmls/pull/XXXX): Added `ProcessedMessage::signature_key`, the signature public key of the message's sender. For a message from a past epoch, it is the key of the sender's leaf in that epoch, which the leaf at that index may no longer have.
+- [#2360](https://github.com/openmls/openmls/pull/2360): Added `ProcessedMessage::signature_key`, the signature public key of the message's sender. For a message from a past epoch, it is the key of the sender's leaf in that epoch, which the leaf at that index may no longer have.
 
 ### Changed
 
