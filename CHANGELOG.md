@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Added
+
+- [#2320](https://github.com/openmls/openmls/pull/2320): Added `ExternalCommitBuilder::with_safe_aad`, which sets the Safe AAD items an external commit's `authenticated_data` starts with. Previously an external commit always carried an empty Safe AAD. Building the group fails with `ExternalCommitBuilderError::UnexpectedSafeAad` if items are set and the group does not use Safe AAD.
+
 ## 0.10.0 (2026-11-23)
 
 ### Added
