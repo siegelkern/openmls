@@ -1,5 +1,7 @@
 use openmls_traits::{types::CryptoError, OpenMlsProvider};
 
+#[cfg(feature = "rustcrypto-aes-gcm")]
+mod aes_gcm;
 mod crypto;
 #[cfg(feature = "virtual-clients-draft")]
 mod ff1;
