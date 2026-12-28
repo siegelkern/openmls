@@ -46,6 +46,7 @@ Update this table with every change to a release branch and with every new relea
 | Safe AAD items in external commits: `ExternalCommitBuilder::with_safe_aad` | Backport | Merged upstream, not released yet. |
 | Epoch read secrets, feature `epoch-read-secrets`: `StagedCommit::epoch_read_secrets`, `MlsGroup::epoch_read_secrets`, `PublicGroup::process_message_with_epoch_secrets` | Change | Not proposed. Behind its feature flag; without it, an internal trait in the decryption path is the only difference. |
 | ECDSA over P-384 in `openmls_libcrux_crypto`, feature `rustcrypto-ecdsa-p384`, from RustCrypto's `p384` because libcrux has none. It brings `MLS_256_DHKEMP384_AES256GCM_SHA384_P384` and, with `draft-ietf-mls-pq-ciphersuites`, `MLS_192_MLKEM1024P384_AES256GCM_SHA384_P384` and `MLS_192_MLKEM1024_AES256GCM_SHA384_P384` to the libcrux provider. | Change | Not proposed yet. |
+| AES-128-GCM and AES-256-GCM of `aead_encrypt` and `aead_decrypt` in `openmls_libcrux_crypto` on RustCrypto's `aes-gcm`, feature `rustcrypto-aes-gcm`. libcrux-aes takes its portable path on Android and iOS, and `aes-gcm` is faster on the other targets too. ChaCha20-Poly1305 and HPKE stay on libcrux. | Change | Not proposed. |
 | The signature key a message was verified with: `ProcessedMessage::signature_key`. | Change | Proposed as a pull request. |
 
 ## Lifecycle of a change
