@@ -226,6 +226,11 @@ impl OpenMlsCrypto for CryptoProvider {
         nonce: &[u8],
         aad: &[u8],
     ) -> Result<Vec<u8>, CryptoError> {
+        #[cfg(feature = "rustcrypto-aes-gcm")]
+        if matches!(alg, AeadType::Aes128Gcm | AeadType::Aes256Gcm) {
+            return crate::aes_gcm::encrypt(alg, key, data, nonce, aad);
+        }
+
         let alg = aead_alg(alg);
 
         use libcrux_traits::aead::typed_refs::Aead as _;
@@ -261,6 +266,11 @@ impl OpenMlsCrypto for CryptoProvider {
         nonce: &[u8],
         aad: &[u8],
     ) -> Result<Vec<u8>, CryptoError> {
+        #[cfg(feature = "rustcrypto-aes-gcm")]
+        if matches!(alg, AeadType::Aes128Gcm | AeadType::Aes256Gcm) {
+            return crate::aes_gcm::decrypt(alg, key, ct_tag, nonce, aad);
+        }
+
         let alg = aead_alg(alg);
 
         use libcrux_traits::aead::typed_refs::{Aead as _, DecryptError};
